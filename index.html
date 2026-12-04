@@ -2,112 +2,38 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Minecraft 3D v3.1 (Fixed) - Chunks & Nether</title>
+  <title>Minecraft 3D - Movement Fix</title>
   <style>
-    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; user-select: none; background: #000; }
-
+    body { margin: 0; overflow: hidden; background: #000; font-family: sans-serif; user-select: none; }
     #crosshair {
-      position: fixed; top: 50%; left: 50%;
-      width: 18px; height: 18px;
-      transform: translate(-50%, -50%);
-      pointer-events: none; z-index: 10;
+      position: fixed; top: 50%; left: 50%; width: 16px; height: 16px;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
     }
     #crosshair::before, #crosshair::after {
-      content: ''; position: absolute; background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 0 2px rgba(0, 0, 0, 0.85);
+      content: ''; position: absolute; background: rgba(255,255,255,0.9);
     }
-    #crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
-    #crosshair::after { top: 0; left: 8px; width: 2px; height: 18px; }
-
-    #hud-top {
-      position: fixed; top: 14px; left: 16px; z-index: 10;
-      color: #fff; font-size: 13px; text-shadow: 1px 1px 2px #000;
-      background: rgba(0, 0, 0, 0.48); padding: 9px 13px; border-radius: 7px;
-      line-height: 1.5;
+    #crosshair::before { top: 7px; left: 0; width: 16px; height: 2px; }
+    #crosshair::after { top: 0; left: 7px; width: 2px; height: 16px; }
+    #hud {
+      position: fixed; top: 12px; left: 12px; z-index: 10; color: #fff;
+      background: rgba(0,0,0,0.55); padding: 8px 12px; border-radius: 6px; font-size: 13px;
     }
-    .dim-badge {
-      display: inline-block; padding: 1px 7px; border-radius: 4px;
-      font-weight: bold; font-size: 12px; margin-left: 4px;
-    }
-    .dim-overworld { background: #16a34a; color: #fff; }
-    .dim-nether { background: #dc2626; color: #fff; }
-
-    #health-bar {
-      position: fixed; bottom: 84px; left: 50%;
-      transform: translateX(-50%);
-      display: flex; gap: 4px; z-index: 10;
-      background: rgba(0, 0, 0, 0.48); padding: 5px 8px; border-radius: 6px;
-    }
-    .heart { font-size: 20px; line-height: 1; text-shadow: 0 0 3px #000; }
-
-    #hotbar {
-      position: fixed; bottom: 18px; left: 50%;
-      transform: translateX(-50%); display: flex; gap: 5px;
-      background: rgba(0, 0, 0, 0.62); padding: 7px; border-radius: 8px; z-index: 10;
-    }
-    .slot {
-      width: 44px; height: 48px; border: 2px solid #555; border-radius: 4px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: white; font-size: 9px; font-weight: bold; text-shadow: 1px 1px 2px black;
-    }
-    .slot span:first-child { font-size: 11px; }
-    .slot.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 8px rgba(255,255,255,0.65); }
-
-    #damage-flash {
-      position: fixed; inset: 0; pointer-events: none; z-index: 15;
-      background: rgba(220, 20, 20, 0); transition: background 0.14s ease;
-    }
-
     #overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74);
-      color: white; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; z-index: 20; cursor: pointer; padding: 20px;
-    }
-    #overlay h1 { font-size: 34px; margin-bottom: 10px; letter-spacing: 1.5px; }
-    #overlay p { font-size: 15px; color: #e2e8f0; margin: 5px 0; max-width: 720px; }
-    .btn-respawn {
-      margin-top: 14px; padding: 10px 22px; font-size: 15px; font-weight: bold;
-      border: none; border-radius: 6px; background: #22c55e; color: #fff; cursor: pointer;
-      display: none;
+      position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.75);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; text-align: center; padding: 20px;
     }
   </style>
 </head>
 <body>
-  <div id="damage-flash"></div>
   <div id="crosshair"></div>
-
-  <div id="hud-top">
-    <div id="hud-line1">
-      Chiều: <span id="dim-label" class="dim-badge dim-overworld">OVERWORLD</span>
-      | Máu: <span id="hp-text">20/20</span>
-      | Chunk: <span id="chunk-text">(0, 0)</span>
-      | Tọa độ: <span id="pos-text">(0, 0, 0)</span>
-    </div>
-    <div>WASD: Di chuyển | Space: Nhảy/Bơi | Shift: Chạy nhanh | <b>P: Chuyển chiều Địa Ngục / Thường</b></div>
-    <div>Chuột trái: Đập khối / Tấn công | Chuột phải: Đặt khối | 1-9: Chọn khối | H: Hồi máu (+4)</div>
+  <div id="hud">
+    <div>Tọa độ: <span id="pos">0, 0, 0</span> | Trạng thái chuột: <span id="lock-state">Chưa khóa</span></div>
+    <div>WASD: Di chuyển | Space: Nhảy | Shift: Chạy nhanh | ESC: Mở chuột</div>
   </div>
-
-  <div id="health-bar"></div>
-
   <div id="overlay">
-    <h1 id="overlay-title">MINECRAFT 3D V3.1 - FIXED</h1>
-    <p id="overlay-sub"><b>Click vào màn hình để bắt đầu khám phá bản đồ rộng lớn</b></p>
-    <p>Đã sửa lỗi đồng bộ Chunk khi chuyển chiều, chuẩn hóa va chạm tâm khối và tối ưu Raycaster.</p>
-    <p>Nhấn <b>P</b> để chuyển giữa <b>Overworld</b> và <b>Địa Ngục (Nether)</b>.</p>
-    <button id="respawn-btn" class="btn-respawn">Hồi sinh</button>
-  </div>
-
-  <div id="hotbar">
-    <div class="slot active" style="background:#559e38;"><span>1</span><span>Cỏ</span></div>
-    <div class="slot" style="background:#79553a;"><span>2</span><span>Đất</span></div>
-    <div class="slot" style="background:#808080;"><span>3</span><span>Đá</span></div>
-    <div class="slot" style="background:#9c7a44;"><span>4</span><span>Gỗ</span></div>
-    <div class="slot" style="background:#3a7d2c;"><span>5</span><span>Lá</span></div>
-    <div class="slot" style="background:#dec678; color:#222; text-shadow:none;"><span>6</span><span>Cát</span></div>
-    <div class="slot" style="background:#a8382b;"><span>7</span><span>Gạch</span></div>
-    <div class="slot" style="background:rgba(37,130,225,0.88);"><span>8</span><span>Nước</span></div>
-    <div class="slot" style="background:#8b1e1e;"><span>9</span><span>Nether</span></div>
+    <h2>Click vào đây để khóa chuột và di chuyển</h2>
+    <p>Dùng WASD để đi, Space để nhảy, Shift để chạy nhanh.</p>
   </div>
 
   <script type="importmap">
@@ -124,195 +50,140 @@
     import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
     const CHUNK_SIZE = 16;
-    const VIEW_DISTANCE = 3;
-    const WATER_LEVEL = -1;
-    const LAVA_LEVEL = -2;
+    const VIEW_DISTANCE = 2;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 24, 65);
 
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
-    dirLight.position.set(35, 60, 30);
-    scene.add(dirLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 0.9);
+    sun.position.set(25, 45, 20);
+    scene.add(sun);
 
-    function makeTex(baseHex, speckHex, speckChance = 0.45) {
-      const c = document.createElement('canvas');
-      c.width = 16; c.height = 16;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = baseHex;
-      ctx.fillRect(0, 0, 16, 16);
-      for (let x = 0; x < 16; x++) {
-        for (let y = 0; y < 16; y++) {
-          if (Math.random() < speckChance) {
-            ctx.fillStyle = speckHex;
-            ctx.fillRect(x, y, 1, 1);
+    const controls = new PointerLockControls(camera, document.body);
+    const overlay = document.getElementById('overlay');
+    const lockStateEl = document.getElementById('lock-state');
+    const posEl = document.getElementById('pos');
+
+    overlay.addEventListener('click', () => {
+      controls.lock();
+    });
+
+    controls.addEventListener('lock', () => {
+      overlay.style.display = 'none';
+      lockStateEl.textContent = 'Đã khóa (Đang chơi)';
+    });
+
+    controls.addEventListener('unlock', () => {
+      overlay.style.display = 'flex';
+      lockStateEl.textContent = 'Chưa khóa';
+    });
+
+    const keys = new Set();
+    window.addEventListener('keydown', (e) => keys.add(e.code));
+    window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const grassMat = new THREE.MeshLambertMaterial({ color: 0x559e38 });
+    const dirtMat = new THREE.MeshLambertMaterial({ color: 0x79553a });
+
+    const chunks = new Map();
+    const solidBlocks = new Set();
+
+    const bKey = (x, y, z) => `${x},${y},${z}`;
+    const cKey = (cx, cz) => `${cx},${cz}`;
+
+    function groundHeight(x, z) {
+      return Math.floor(Math.sin(x * 0.12) * Math.cos(z * 0.12) * 3);
+    }
+
+    function ensureChunk(cx, cz) {
+      const key = cKey(cx, cz);
+      if (chunks.has(key)) return;
+
+      const group = new THREE.Group();
+      for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+          const wx = cx * CHUNK_SIZE + lx;
+          const wz = cz * CHUNK_SIZE + lz;
+          const h = groundHeight(wx, wz);
+
+          for (let y = h - 2; y <= h; y++) {
+            const mat = y === h ? grassMat : dirtMat;
+            const mesh = new THREE.Mesh(boxGeo, mat);
+            mesh.position.set(wx, y, wz);
+            group.add(mesh);
+            solidBlocks.add(bKey(wx, y, wz));
           }
         }
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
-      return tex;
+      scene.add(group);
+      chunks.set(key, group);
     }
 
-    const grassTopMat   = new THREE.MeshLambertMaterial({ map: makeTex('#559e38', '#428228', 0.45) });
-    const dirtMat       = new THREE.MeshLambertMaterial({ map: makeTex('#79553a', '#5e4029', 0.45) });
-    const stoneMat      = new THREE.MeshLambertMaterial({ map: makeTex('#808080', '#636363', 0.5) });
-    const woodMat       = new THREE.MeshLambertMaterial({ map: makeTex('#9c7a44', '#75582c', 0.35) });
-    const leavesMat     = new THREE.MeshLambertMaterial({ map: makeTex('#3b872b', '#2b691e', 0.5) });
-    const sandMat       = new THREE.MeshLambertMaterial({ map: makeTex('#e0c879', '#cbb160', 0.4) });
-    const brickMat      = new THREE.MeshLambertMaterial({ map: makeTex('#a8382b', '#7d261c', 0.3) });
-    const waterMat      = new THREE.MeshLambertMaterial({ color: 0x2582e1, transparent: true, opacity: 0.68 });
-    const netherrackMat = new THREE.MeshLambertMaterial({ map: makeTex('#8b1e1e', '#5e1111', 0.5) });
-    const glowstoneMat  = new THREE.MeshBasicMaterial({ map: makeTex('#facc15', '#f59e0b', 0.45) });
-    const lavaMat       = new THREE.MeshBasicMaterial({ color: 0xff4500 });
+    function updateChunksAroundPlayer() {
+      const pos = controls.getObject().position;
+      const pcx = Math.floor(Math.round(pos.x) / CHUNK_SIZE);
+      const pcz = Math.floor(Math.round(pos.z) / CHUNK_SIZE);
 
-    const BLOCK_DEFS = [
-      { name: 'Cỏ',         mat: [dirtMat, dirtMat, grassTopMat, dirtMat, dirtMat, dirtMat], solid: true,  liquid: false },
-      { name: 'Đất',        mat: dirtMat,       solid: true,  liquid: false },
-      { name: 'Đá',         mat: stoneMat,      solid: true,  liquid: false },
-      { name: 'Gỗ',         mat: woodMat,       solid: true,  liquid: false },
-      { name: 'Lá',         mat: leavesMat,     solid: true,  liquid: false },
-      { name: 'Cát',        mat: sandMat,       solid: true,  liquid: false },
-      { name: 'Gạch',       mat: brickMat,      solid: true,  liquid: false },
-      { name: 'Nước',       mat: waterMat,      solid: false, liquid: true  },
-      { name: 'Netherrack', mat: netherrackMat, solid: true,  liquid: false },
-      { name: 'Glowstone',  mat: glowstoneMat,  solid: true,  liquid: false },
-      { name: 'Dung nham',  mat: lavaMat,       solid: false, liquid: true  }
-    ];
-    const HOTBAR_TO_BLOCK = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-    let selectedSlot = 0;
-
-    function hash2(ix, iz, seedOffset = 0) {
-      const n = Math.sin(ix * 127.1 + iz * 311.7 + seedOffset * 74.7) * 43758.5453123;
-      return n - Math.floor(n);
-    }
-
-    function smoothNoise(x, z, seed = 0) {
-      const ix = Math.floor(x), iz = Math.floor(z);
-      const fx = x - ix, fz = z - iz;
-      const ux = fx * fx * (3 - 2 * fx);
-      const uz = fz * fz * (3 - 2 * fz);
-
-      const a = hash2(ix, iz, seed);
-      const b = hash2(ix + 1, iz, seed);
-      const c = hash2(ix, iz + 1, seed);
-      const d = hash2(ix + 1, iz + 1, seed);
-      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
-    }
-
-    function fbm(x, z, seed = 0) {
-      let val = 0, amp = 0.5, freq = 1;
-      for (let i = 0; i < 4; i++) {
-        val += amp * smoothNoise(x * freq, z * freq, seed);
-        freq *= 2.02;
-        amp *= 0.48;
-      }
-      return val;
-    }
-
-    let currentDimension = 0;
-    let activeRayMeshes = [];
-
-    const dimensions = {
-      0: {
-        name: 'OVERWORLD',
-        skyColor: 0x87ceeb,
-        fogNear: 32,
-        fogFar: 78,
-        ambientColor: 0xffffff,
-        ambientIntensity: 0.65,
-        sunColor: 0xfffbeb,
-        sunIntensity: 0.9,
-        chunks: new Map(),
-        creatures: [],
-        creatureGroup: new THREE.Group(),
-        spawnPos: new THREE.Vector3(0, 10, 0)
-      },
-      1: {
-        name: 'ĐỊA NGỤC (NETHER)',
-        skyColor: 0x3b0909,
-        fogNear: 22,
-        fogFar: 64,
-        ambientColor: 0xff9478,
-        ambientIntensity: 0.72,
-        sunColor: 0xff5722,
-        sunIntensity: 0.85,
-        chunks: new Map(),
-        creatures: [],
-        creatureGroup: new THREE.Group(),
-        spawnPos: new THREE.Vector3(0, 12, 0)
-      }
-    };
-
-    scene.add(dimensions[0].creatureGroup);
-    scene.add(dimensions[1].creatureGroup);
-
-    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const outlineMesh = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.015, 1.015, 1.015)),
-      new THREE.LineBasicMaterial({ color: 0x111111 })
-    );
-    outlineMesh.visible = false;
-    scene.add(outlineMesh);
-
-    function chunkKey(cx, cz) { return `${cx},${cz}`; }
-    function blockKey(x, y, z) { return `${x},${y},${z}`; }
-    function worldToChunkCoord(v) { return Math.floor(Math.round(v) / CHUNK_SIZE); }
-    function getActiveDim() { return dimensions[currentDimension]; }
-
-    function getBlockEntryAt(x, y, z, dimId = currentDimension) {
-      x = Math.round(x); y = Math.round(y); z = Math.round(z);
-      const cx = worldToChunkCoord(x);
-      const cz = worldToChunkCoord(z);
-      const chunk = dimensions[dimId].chunks.get(chunkKey(cx, cz));
-      if (!chunk) return null;
-      return chunk.blocks.get(blockKey(x, y, z)) || null;
-    }
-
-    function rebuildActiveRayMeshes() {
-      const dim = getActiveDim();
-      const list = [];
-      for (const chunk of dim.chunks.values()) {
-        for (const m of chunk.rayMeshes) list.push(m);
-      }
-      for (const c of dim.creatures) {
-        if (c.alive) {
-          for (const m of c.meshes) list.push(m);
+      for (let dx = -VIEW_DISTANCE; dx <= VIEW_DISTANCE; dx++) {
+        for (let dz = -VIEW_DISTANCE; dz <= VIEW_DISTANCE; dz++) {
+          ensureChunk(pcx + dx, pcz + dz);
         }
       }
-      activeRayMeshes = list;
     }
 
-    function getHeightAt(x, z, dimId) {
-      if (dimId === 0) {
-        const n = fbm(x * 0.045 + 19.2, z * 0.045 - 11.4, 1);
-        return Math.floor((n - 0.46) * 18);
-      } else {
-        const n = fbm(x * 0.06 - 33.1, z * 0.06 + 27.8, 2);
-        return Math.floor((n - 0.45) * 14);
+    // Đặt người chơi phía trên mặt đất tại (0, h + 2.2, 0)
+    const startY = groundHeight(0, 0) + 2.5;
+    controls.getObject().position.set(0, startY, 0);
+    updateChunksAroundPlayer();
+
+    const player = {
+      vy: 0,
+      onGround: false,
+      eyeHeight: 1.6,
+      radius: 0.32
+    };
+
+    function isSolidAt(x, y, z) {
+      return solidBlocks.has(bKey(Math.round(x), Math.round(y), Math.round(z)));
+    }
+
+    function collidesAt(px, feetY, pz) {
+      const minY = Math.floor(feetY + 0.05);
+      const maxY = Math.floor(feetY + 1.65);
+      const offsets = [
+        [-player.radius, -player.radius],
+        [player.radius, -player.radius],
+        [-player.radius, player.radius],
+        [player.radius, player.radius]
+      ];
+      for (let y = minY; y <= maxY; y++) {
+        for (const [ox, oz] of offsets) {
+          if (isSolidAt(px + ox, y, pz + oz)) return true;
+        }
       }
+      return false;
     }
 
-    function addBlockToChunk(chunk, x, y, z, type) {
-      x = Math.round(x); y = Math.round(y); z = Math.round(z);
-      const bk = blockKey(x, y, z);
-      if (chunk.blocks.has(bk)) {
-        removeBlockFromChunk(chunk, x, y, z, false);
-      }
-      const mesh = new THREE.Mesh(boxGeo, BLOCK_DEFS[type].mat);
-      mesh.position.set(x, y, z);
-      mesh.userData = { isBlock: true, x, y, z, type };
-      chunk.group.add(mesh);
-      chunk.blocks.set(bk, { mesh, type });
-      chunk.rayMeshes.push(mesh);
-    }
+    const forwardVec = new THREE.Vector3();
+    const rightVec = new THREE.Vector3();
+    const moveDir = new THREE.Vector3();
+    let lastTime = performance.now();
 
-    function removeBlockFromChunk(chunk, x, y, z, should
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const obj = controls.getObject();
+
+      if (controls.isLocked) {
+        const
